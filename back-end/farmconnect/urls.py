@@ -6,4 +6,6 @@ urlpatterns = [
     path('register/', views.register_user, name='register'),
     path('login/', views.login_user, name='login'),
     path('my-jobs/', views.my_jobs, name='my-jobs'),
+    path('create-job/', views.create_job, name='create-job'),
+    
 ]
