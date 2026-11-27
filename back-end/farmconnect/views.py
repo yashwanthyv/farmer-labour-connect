@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 
 # Create your views here.
 from rest_framework.decorators import api_view
@@ -103,11 +103,48 @@ def create_job(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+@api_view(['PUT', 'PATCH'])
+@permission_classes([IsAuthenticated])
 def update_job(request, job_id):
-    job=Job.objects.get(id=job_id)
-    if job.farmer!=request.user:
+
+    job = get_object_or_404(Job, id=job_id)
+
+    if job.farmer != request.user:
         return Response(
             {"error": "You cannot update this job"},
             status=status.HTTP_403_FORBIDDEN
         )
-    serializer = JobSerializer(job,data=request.data,partial=True)
+
+    serializer = JobSerializer(
+        job,
+        data=request.data,
+        partial=True
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_job(request, job_id):
+    job=get_object_or_404(Job,id=job_id)
+    
+    
+    if job.farmer != request.user:
+            return Response(
+                {"error": "You cannot delete this job"},
+                status=status.HTTP_403_FORBIDDEN
+            )
+    job.delete()
+
+    return Response(
+        {"message": "Job deleted successfully"},
+        status=status.HTTP_200_OK
+    )
