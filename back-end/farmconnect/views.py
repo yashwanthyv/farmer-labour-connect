@@ -4,7 +4,7 @@ from django.shortcuts import render, get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Job
+from .models import Job, JobApplication
 from .serializers import JobSerializer, LoginSerializer
 
 from rest_framework import status
@@ -147,4 +147,34 @@ def delete_job(request, job_id):
     return Response(
         {"message": "Job deleted successfully"},
         status=status.HTTP_200_OK
+    )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def apply_job(request, job_id):
+    job = get_object_or_404(Job, id=job_id)
+
+
+    if job.farmer == request.user:
+        return Response(
+            {"error": "You cannot apply for your own job"},
+            status=status.HTTP_403_FORBIDDEN
+    )
+    application = JobApplication.objects.filter(
+    job=job,
+    labourer=request.user
+    )
+    if application.exists():
+        return Response(
+        {"error": "You have already applied for this job"},
+        status=status.HTTP_400_BAD_REQUEST
+        )
+    application = JobApplication.objects.create(
+    job=job,
+    labourer=request.user
+    )
+    return Response(
+    {"message": "Job application submitted successfully"},
+    status=status.HTTP_201_CREATED
     )
