@@ -5,11 +5,16 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from .models import Job, JobApplication
-from .serializers import JobSerializer, LoginSerializer
+from .serializers import (
+    JobSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+    JobApplicationSerializer
+)
 
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from .serializers import RegisterSerializer
+
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import permission_classes
 
@@ -178,3 +183,22 @@ def apply_job(request, job_id):
     {"message": "Job application submitted successfully"},
     status=status.HTTP_201_CREATED
     )
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def received_applications(request):
+
+    if request.user.userprofile.role != 'farmer':
+        return Response(
+            {"error": "Only farmers can view received applications"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    applications = JobApplication.objects.filter(
+        job__farmer=request.user
+    )
+
+    serializer = JobApplicationSerializer(applications, many=True)
+    return Response(serializer.data)
+    

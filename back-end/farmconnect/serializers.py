@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import Job, UserProfile
+from .models import Job, UserProfile, JobApplication
 from django.contrib.auth import authenticate
 class JobSerializer(serializers.ModelSerializer):
     class Meta:
@@ -62,3 +62,10 @@ class LoginSerializer(serializers.Serializer):
 
         data['user'] = user
         return data
+
+
+class JobApplicationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = JobApplication
+        fields = '__all__'
