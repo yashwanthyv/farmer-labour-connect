@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+import math
 
 # Create your views here.
 from rest_framework.decorators import api_view
@@ -20,12 +21,36 @@ from rest_framework.decorators import permission_classes
 
 @api_view(['GET'])
 def job_list(request):
-    jobs=Job.objects.filter(is_active=True, daily_wage__gt=500)
+
+    jobs = Job.objects.filter(is_active=True)
+
+    location = request.query_params.get('location')
+    min_wage = request.query_params.get('min_wage')
+    title = request.query_params.get('title')
+
+    if location:
+        jobs = jobs.filter(location__icontains=location)
+
+    if min_wage:
+        try:
+            min_wage = float(min_wage)
+
+            if not math.isfinite(min_wage) or min_wage < 0:
+                raise ValueError
+
+        except ValueError:
+            return Response(
+                {"error": "Minimum wage must be a valid non-negative number"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        jobs = jobs.filter(daily_wage__gte=min_wage)
+
+    if title:
+        jobs = jobs.filter(title__icontains=title)
 
     serializer = JobSerializer(jobs, many=True)
-
     return Response(serializer.data)
-
 
 @api_view(['POST'])
 def register_user(request):
@@ -201,4 +226,50 @@ def received_applications(request):
 
     serializer = JobApplicationSerializer(applications, many=True)
     return Response(serializer.data)
-    
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_application(request, application_id):
+    application = get_object_or_404(
+    JobApplication,
+    id=application_id
+    )
+
+    if request.user.userprofile.role != 'farmer':
+        return Response(
+            {"error": "Only farmers can update applications"},
+            status=status.HTTP_403_FORBIDDEN
+            )
+    if application.job.farmer != request.user:
+        return Response(
+            {"error": "You do not have permission to update this application"},
+            status=status.HTTP_403_FORBIDDEN
+            )
+    new_status = request.data.get('status')
+
+    if new_status not in ['ACCEPTED', 'REJECTED']:
+        return Response(
+            {"error": "Invalid application status"},
+            status=status.HTTP_400_BAD_REQUEST
+            )
+    application.status = new_status
+    application.save()
+
+    return Response(
+        {"message": "Application status updated successfully"},
+        status=status.HTTP_200_OK
+    )
+
+
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_applications(request):
+    applications = JobApplication.objects.filter(
+        labourer=request.user
+    )
+
+    serializer = JobApplicationSerializer(applications, many=True)
+    return Response(serializer.data)
