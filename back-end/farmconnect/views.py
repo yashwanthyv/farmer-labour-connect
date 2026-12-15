@@ -19,10 +19,17 @@ from rest_framework.authtoken.models import Token
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import permission_classes
 
+from django.utils import timezone
+from django.db import transaction
+
 @api_view(['GET'])
 def job_list(request):
+    today = timezone.localdate()
 
-    jobs = Job.objects.filter(is_active=True)
+    jobs = Job.objects.filter(
+        is_active=True,
+        job_date__gte=today
+    )
 
     location = request.query_params.get('location')
     min_wage = request.query_params.get('min_wage')
@@ -185,6 +192,18 @@ def delete_job(request, job_id):
 def apply_job(request, job_id):
     job = get_object_or_404(Job, id=job_id)
 
+    if not job.is_active:
+        return Response(
+        {"error": "This job is no longer active"},
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+    if job.job_date < timezone.localdate():
+        return Response(
+        {"error": "This job has expired"},
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
 
     if job.farmer == request.user:
         return Response(
@@ -231,30 +250,58 @@ def received_applications(request):
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])
 def update_application(request, application_id):
-    application = get_object_or_404(
-    JobApplication,
-    id=application_id
-    )
 
     if request.user.userprofile.role != 'farmer':
         return Response(
             {"error": "Only farmers can update applications"},
             status=status.HTTP_403_FORBIDDEN
-            )
-    if application.job.farmer != request.user:
-        return Response(
-            {"error": "You do not have permission to update this application"},
-            status=status.HTTP_403_FORBIDDEN
-            )
+        )
+
     new_status = request.data.get('status')
 
     if new_status not in ['ACCEPTED', 'REJECTED']:
         return Response(
             {"error": "Invalid application status"},
             status=status.HTTP_400_BAD_REQUEST
+        )
+
+    with transaction.atomic():
+
+        application = get_object_or_404(
+            JobApplication,
+            id=application_id
+        )
+
+        job = get_object_or_404(
+            Job.objects.select_for_update(),
+            id=application.job_id
+        )
+
+        if job.farmer != request.user:
+            return Response(
+                {"error": "You cannot update this application"},
+                status=status.HTTP_403_FORBIDDEN
             )
-    application.status = new_status
-    application.save()
+
+        application.refresh_from_db()
+
+        if new_status == 'ACCEPTED':
+
+            accepted_count = JobApplication.objects.filter(
+                job=job,
+                status='ACCEPTED'
+            ).exclude(
+                id=application.id
+            ).count()
+
+            if accepted_count >= job.workers_required:
+                return Response(
+                    {"error": "Required worker capacity reached"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        application.status = new_status
+        application.save()
 
     return Response(
         {"message": "Application status updated successfully"},

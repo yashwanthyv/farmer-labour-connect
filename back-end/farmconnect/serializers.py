@@ -2,11 +2,20 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from .models import Job, UserProfile, JobApplication
 from django.contrib.auth import authenticate
+from django.utils import timezone
+
 class JobSerializer(serializers.ModelSerializer):
     class Meta:
         model = Job
         fields = '__all__'
         read_only_fields = ['farmer', 'created_at']
+
+    def validate_job_date(self, value):
+        if value < timezone.localdate():
+            raise serializers.ValidationError(
+                "Job date cannot be in the past"
+            )
+        return value
 
 class RegisterSerializer(serializers.ModelSerializer):
 
