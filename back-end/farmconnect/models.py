@@ -85,3 +85,15 @@ class JobApplication(models.Model):
 
     def __str__(self):
         return f"{self.labourer.username} - {self.job.title}"
+
+
+
+    class Meta:
+        constraints = [
+        models.UniqueConstraint(
+            fields=['job', 'labourer'],
+            name='unique_job_labourer_application'
+        )
+    ]
+
+

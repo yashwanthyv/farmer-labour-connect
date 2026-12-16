@@ -20,7 +20,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import permission_classes
 
 from django.utils import timezone
-from django.db import transaction
+from django.db import transaction, IntegrityError
 
 @api_view(['GET'])
 def job_list(request):
@@ -144,29 +144,57 @@ def create_job(request):
 @permission_classes([IsAuthenticated])
 def update_job(request, job_id):
 
-    job = get_object_or_404(Job, id=job_id)
+    with transaction.atomic():
 
-    if job.farmer != request.user:
-        return Response(
-            {"error": "You cannot update this job"},
-            status=status.HTTP_403_FORBIDDEN
+        job = get_object_or_404(
+            Job.objects.select_for_update(),
+            id=job_id
         )
 
-    serializer = JobSerializer(
-        job,
-        data=request.data,
-        partial=True
-    )
+        if job.farmer != request.user:
+            return Response(
+                {"error": "You cannot update this job"},
+                status=status.HTTP_403_FORBIDDEN
+            )
 
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data)
+        serializer = JobSerializer(
+            job,
+            data=request.data,
+            partial=True
+        )
 
-    return Response(
-        serializer.errors,
-        status=status.HTTP_400_BAD_REQUEST
-    )
+        if serializer.is_valid():
 
+            workers_required = serializer.validated_data.get(
+                'workers_required',
+                job.workers_required
+            )
+
+            accepted_count = JobApplication.objects.filter(
+                job=job,
+                status='ACCEPTED'
+            ).count()
+
+            if workers_required < accepted_count:
+                return Response(
+                    {
+                        "error": "Required workers cannot be less than accepted workers",
+                        "accepted_workers": accepted_count
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
@@ -190,44 +218,63 @@ def delete_job(request, job_id):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def apply_job(request, job_id):
+
     job = get_object_or_404(Job, id=job_id)
 
     if not job.is_active:
         return Response(
-        {"error": "This job is no longer active"},
-        status=status.HTTP_400_BAD_REQUEST
-    )
+            {"error": "This job is no longer active"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     if job.job_date < timezone.localdate():
         return Response(
-        {"error": "This job has expired"},
-        status=status.HTTP_400_BAD_REQUEST
-    )
-
+            {"error": "This job has expired"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     if job.farmer == request.user:
         return Response(
             {"error": "You cannot apply for your own job"},
             status=status.HTTP_403_FORBIDDEN
-    )
-    application = JobApplication.objects.filter(
-    job=job,
-    labourer=request.user
-    )
-    if application.exists():
-        return Response(
-        {"error": "You have already applied for this job"},
-        status=status.HTTP_400_BAD_REQUEST
         )
-    application = JobApplication.objects.create(
-    job=job,
-    labourer=request.user
-    )
-    return Response(
-    {"message": "Job application submitted successfully"},
-    status=status.HTTP_201_CREATED
-    )
 
+    if JobApplication.objects.filter(
+        job=job,
+        labourer=request.user
+    ).exists():
+
+        return Response(
+            {"error": "You have already applied for this job"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        with transaction.atomic():
+
+            JobApplication.objects.create(
+                job=job,
+                labourer=request.user
+            )
+
+    except IntegrityError:
+
+        if JobApplication.objects.filter(
+            job=job,
+            labourer=request.user
+        ).exists():
+
+            return Response(
+                {"error": "You have already applied for this job"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        raise
+
+    return Response(
+        {"message": "Job application submitted successfully"},
+        status=status.HTTP_201_CREATED
+    )
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

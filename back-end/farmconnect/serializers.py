@@ -5,6 +5,7 @@ from django.contrib.auth import authenticate
 from django.utils import timezone
 
 class JobSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Job
         fields = '__all__'
@@ -14,6 +15,13 @@ class JobSerializer(serializers.ModelSerializer):
         if value < timezone.localdate():
             raise serializers.ValidationError(
                 "Job date cannot be in the past"
+            )
+        return value
+
+    def validate_workers_required(self, value):
+        if value < 1:
+            raise serializers.ValidationError(
+                "At least one worker is required"
             )
         return value
 
