@@ -5,7 +5,7 @@ import math
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Job, JobApplication
+from .models import Job, JobApplication,UserProfile
 from .serializers import (
     JobSerializer,
     LoginSerializer,
@@ -21,6 +21,13 @@ from rest_framework.decorators import permission_classes
 
 from django.utils import timezone
 from django.db import transaction, IntegrityError
+
+def is_farmer(user):
+    return UserProfile.objects.filter(
+        user=user,
+        role='farmer'
+    ).exists()
+
 
 @api_view(['GET'])
 def job_list(request):
@@ -119,7 +126,7 @@ def my_jobs(request):
 def create_job(request):
 
     # Check whether the logged-in user is a farmer
-    if request.user.userprofile.role != 'farmer':
+    if not is_farmer(request.user):
         return Response(
             {"error": "Only farmers can post jobs"},
             status=status.HTTP_403_FORBIDDEN
@@ -280,7 +287,7 @@ def apply_job(request, job_id):
 @permission_classes([IsAuthenticated])
 def received_applications(request):
 
-    if request.user.userprofile.role != 'farmer':
+    if not is_farmer(request.user):
         return Response(
             {"error": "Only farmers can view received applications"},
             status=status.HTTP_403_FORBIDDEN
@@ -298,7 +305,7 @@ def received_applications(request):
 @permission_classes([IsAuthenticated])
 def update_application(request, application_id):
 
-    if request.user.userprofile.role != 'farmer':
+    if not is_farmer(request.user):
         return Response(
             {"error": "Only farmers can update applications"},
             status=status.HTTP_403_FORBIDDEN

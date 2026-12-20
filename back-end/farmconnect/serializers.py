@@ -5,7 +5,6 @@ from django.contrib.auth import authenticate
 from django.utils import timezone
 
 class JobSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Job
         fields = '__all__'
@@ -22,6 +21,13 @@ class JobSerializer(serializers.ModelSerializer):
         if value < 1:
             raise serializers.ValidationError(
                 "At least one worker is required"
+            )
+        return value
+
+    def validate_daily_wage(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Daily wage must be greater than zero"
             )
         return value
 
