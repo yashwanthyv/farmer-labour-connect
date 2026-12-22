@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 
 import "./App.css";
+import Register from "./pages/Register";
 
 function ScrollHandler() {
   const { pathname, hash } = useLocation();
@@ -34,10 +35,11 @@ function App() {
 
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-      </Routes>
+     <Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/login" element={<Login />} />
+  <Route path="/register" element={<Register />} />
+</Routes>
 
       <Footer />
     </BrowserRouter>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../services/authService";
 import "../styles/Auth.css";
 
@@ -45,11 +45,11 @@ function Login() {
 
       setError(
         data?.non_field_errors?.[0] ||
-        data?.username?.[0] ||
-        data?.password?.[0] ||
-        data?.error ||
-        data?.detail ||
-        "Login failed. Please check your credentials or server connection."
+          data?.username?.[0] ||
+          data?.password?.[0] ||
+          data?.error ||
+          data?.detail ||
+          "Login failed. Please check your credentials or server connection.",
       );
     } finally {
       setLoading(false);
@@ -61,9 +61,7 @@ function Login() {
       <div className="auth-card">
         <h1>Welcome Back</h1>
 
-        <p className="auth-subtitle">
-          Login to Farmer–Labour Connect
-        </p>
+        <p className="auth-subtitle">Login to Farmer–Labour Connect</p>
 
         {error && (
           <div className="auth-error" role="alert">
@@ -112,18 +110,13 @@ function Login() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={loading}
-          >
+          <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <p className="auth-bottom">
-          New to Farmer–Labour Connect?
-          Registration coming soon.
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </section>

@@ -120,3 +120,38 @@
     padding: 25px 20px;
   }
 }
+
+
+
+
+
+
+.register-card {
+  max-width: 500px;
+}
+
+.form-group select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 15px;
+  background-color: white;
+  color: #222;
+  box-sizing: border-box;
+}
+
+.form-group select:focus {
+  outline: none;
+  border-color: #237a3b;
+}
+
+.auth-bottom a {
+  color: #237a3b;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-bottom a:hover {
+  text-decoration: underline;
+}
