@@ -521,3 +521,66 @@ footer p:first-child {
     transform: none;
   }
 }
+
+
+/* Navbar authentication */
+
+.nav-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.nav-username {
+  color: #237a3b;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.logout-btn {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.logout-btn:hover {
+  background-color: #b91c1c;
+}
+
+@media (max-width: 600px) {
+  .nav-auth {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .logout-btn {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .nav-username {
+    text-align: center;
+  }
+}
+
+.nav-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-role {
+  font-size: 12px;
+  color: #237a3b;
+  text-transform: capitalize;
+  font-weight: 500;
+}

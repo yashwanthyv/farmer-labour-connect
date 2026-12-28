@@ -1,15 +1,22 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link , useLocation} from "react-router-dom";
 import { loginUser } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 import "../styles/Auth.css";
 
+
 function Login() {
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     username: "",
     password: "",
   });
+
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,11 +42,8 @@ function Login() {
       setLoading(true);
 
       const data = await loginUser(formData);
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("username", data.username);
-
-      navigate("/", { replace: true });
+      await login(data);
+     navigate(from, { replace: true });
     } catch (err) {
       const data = err.response?.data;
 

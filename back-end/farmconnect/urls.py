@@ -13,5 +13,6 @@ urlpatterns = [
     path('received-applications/',views.received_applications,name='received-applications'),
     path('update-application/<int:application_id>/',views.update_application,name='update-application'),
     path('my-applications/',views.my_applications,name='my-applications'),
+    path('me/', views.user_profile),
     
 ]

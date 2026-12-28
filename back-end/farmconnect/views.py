@@ -374,3 +374,23 @@ def my_applications(request):
 
     serializer = JobApplicationSerializer(applications, many=True)
     return Response(serializer.data)
+
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def user_profile(request):
+
+    profile = get_object_or_404(
+        UserProfile,
+        user=request.user
+    )
+
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email,
+        "phone": profile.phone,
+        "role": profile.role,
+        "location": profile.location
+    }, status=status.HTTP_200_OK)

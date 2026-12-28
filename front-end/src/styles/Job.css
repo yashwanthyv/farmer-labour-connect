@@ -1,0 +1,141 @@
+.job-page {
+  flex: 1;
+  min-height: 75vh;
+  padding: 40px 20px;
+  background-color: #f1f7ef;
+}
+
+.job-form-card {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px;
+  background-color: white;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.job-form-card h1 {
+  color: #237a3b;
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.job-subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.job-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.job-form-group label {
+  font-weight: 600;
+  color: #333;
+}
+
+.job-form-group input,
+.job-form-group textarea,
+.job-form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font: inherit;
+  background-color: white;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.job-form-group input:focus,
+.job-form-group textarea:focus,
+.job-form-group select:focus {
+  outline: none;
+  border-color: #237a3b;
+  box-shadow: 0 0 0 2px rgba(35, 122, 59, 0.12);
+}
+
+.job-form-group textarea {
+  resize: vertical;
+}
+
+.job-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.job-form-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.job-submit-btn,
+.job-cancel-btn {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.job-submit-btn {
+  background-color: #237a3b;
+  color: white;
+}
+
+.job-submit-btn:hover {
+  background-color: #185b2a;
+}
+
+.job-cancel-btn {
+  background-color: #e5e7eb;
+  color: #333;
+}
+
+.job-cancel-btn:hover {
+  background-color: #d1d5db;
+}
+
+.job-submit-btn:disabled,
+.job-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.job-error,
+.job-success {
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+
+.job-error {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.job-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+  .job-form-card {
+    padding: 25px 18px;
+  }
+
+  .job-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

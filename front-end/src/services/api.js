@@ -5,12 +5,15 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  timeout: 10000,
 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
-  if (token) {
+  const publicEndpoints = ["login/", "register/"];
+
+  if (token && !publicEndpoints.includes(config.url)) {
     config.headers.Authorization = `Token ${token}`;
   }
 
