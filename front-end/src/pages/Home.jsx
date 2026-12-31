@@ -1,9 +1,11 @@
 import "../App.css";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Home() {
+  const navigate = useNavigate();
+
   const [workerMessage, setWorkerMessage] = useState("");
-  const [jobMessage, setJobMessage] = useState("");
   const [equipmentMessage, setEquipmentMessage] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
@@ -11,10 +13,9 @@ function Home() {
   const handleSearch = () => {
     setActiveSearch(searchTerm.trim());
   };
+
   return (
     <>
-     
-
       <section className="hero-section" id="home">
         <h1>Connecting Farmers with Skilled Workers</h1>
 
@@ -27,7 +28,8 @@ function Home() {
           <button onClick={() => (window.location.href = "#workers")}>
             Find Workers
           </button>
-          <button onClick={() => (window.location.href = "#jobs")}>
+
+          <button onClick={() => navigate("/find-jobs")}>
             Find Jobs
           </button>
         </div>
@@ -55,7 +57,6 @@ function Home() {
             Clear Search
           </button>
         </div>
-        
 
         <div className="services-container">
           {("find workers".includes(activeSearch.toLowerCase().trim()) ||
@@ -64,6 +65,7 @@ function Home() {
             <div className="service-card" id="workers">
               <h3>Find Workers</h3>
               <p>Connect with agricultural labourers for your farm.</p>
+
               <button
                 onClick={() => setWorkerMessage("Worker search coming soon!")}
               >
@@ -73,7 +75,9 @@ function Home() {
               {workerMessage && (
                 <div className="worker-message">
                   <p>{workerMessage}</p>
-                  <button onClick={() => setWorkerMessage("")}>Close</button>
+                  <button onClick={() => setWorkerMessage("")}>
+                    Close
+                  </button>
                 </div>
               )}
             </div>
@@ -85,16 +89,10 @@ function Home() {
             <div className="service-card" id="jobs">
               <h3>Find Jobs</h3>
               <p>Discover farming jobs that match your skills.</p>
-              <button onClick={() => setJobMessage("Job search coming soon!")}>
+
+              <button onClick={() => navigate("/find-jobs")}>
                 Explore Jobs
               </button>
-
-              {jobMessage && (
-                <div className="worker-message">
-                  <p>{jobMessage}</p>
-                  <button onClick={() => setJobMessage("")}>Close</button>
-                </div>
-              )}
             </div>
           )}
 
@@ -104,6 +102,7 @@ function Home() {
             <div className="service-card" id="equipment">
               <h3>Rent Equipment</h3>
               <p>Access tractors and other agricultural machinery.</p>
+
               <button
                 onClick={() =>
                   setEquipmentMessage("Equipment rental coming soon!")
@@ -115,7 +114,9 @@ function Home() {
               {equipmentMessage && (
                 <div className="worker-message">
                   <p>{equipmentMessage}</p>
-                  <button onClick={() => setEquipmentMessage("")}>Close</button>
+                  <button onClick={() => setEquipmentMessage("")}>
+                    Close
+                  </button>
                 </div>
               )}
             </div>
@@ -130,7 +131,7 @@ function Home() {
               "rent equipment",
               "equipment",
             ].some((service) =>
-              service.includes(activeSearch.toLowerCase().trim()),
+              service.includes(activeSearch.toLowerCase().trim())
             ) && (
               <p className="no-results">
                 No services found. Try searching for workers, jobs, or
@@ -139,8 +140,6 @@ function Home() {
             )}
         </div>
       </section>
-
-     
     </>
   );
 }

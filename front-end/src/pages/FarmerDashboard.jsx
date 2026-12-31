@@ -39,10 +39,12 @@ function FarmerDashboard() {
           <p>Find suitable agricultural workers.</p>
         </div>
 
-        <div className="dashboard-card">
-          <h3>Find Jobs</h3>
-          <p>Explore available agricultural jobs.</p>
-        </div>
+        <Link to="/find-jobs" className="dashboard-card-link">
+          <div className="dashboard-card">
+            <h3>Find Jobs</h3>
+            <p>Explore available agricultural jobs.</p>
+          </div>
+        </Link>
 
         <div className="dashboard-card">
           <h3>My Applications</h3>

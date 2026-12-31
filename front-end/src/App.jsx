@@ -15,7 +15,7 @@ import LabourerDashboard from "./pages/LabourerDashboard";
 import PostJob from "./pages/PostJob";
 import MyJobs from "./pages/MyJobs";
 import EditJob from "./pages/EditJob";
-
+import FindJobs from "./pages/FindJobs";
 import "./App.css";
 
 function ScrollHandler() {
@@ -99,6 +99,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["farmer"]}>
               <EditJob />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/find-jobs"
+          element={
+            <ProtectedRoute allowedRoles={["farmer", "labourer"]}>
+              <FindJobs />
             </ProtectedRoute>
           }
         />
